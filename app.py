@@ -18,7 +18,7 @@ def graph():
 
 def run(inp):
     try:
-        with st.spinner("Working... large searches can take minutes on the free tier"):
+        with st.spinner("Reading job ads. This usually takes a few minutes."):
             graph().invoke(inp, st.session_state.cfg)
     except Exception as e:
         st.error(f"The run failed ({type(e).__name__}). Check keys and rate limits, then retry.")
@@ -26,12 +26,13 @@ def run(inp):
     st.rerun()
 
 st.title("Talent Market Scout")
-user = st.sidebar.text_input("Your name (preferences are remembered)", "default")
-currency = st.sidebar.text_input("Currency to remember", placeholder="INR, USD, or GBP")
-review = st.sidebar.checkbox("Review the search plan before fetching")
+st.caption("Enter a role and a location to get a market brief built from live Adzuna job ads.")
+user = st.sidebar.text_input("Your name", "default")
+currency = st.sidebar.text_input("Preferred currency", placeholder="INR, USD, or GBP")
+review = st.sidebar.checkbox("Let me check the search plan first")
 request = st.text_input("Hiring request", placeholder="Data Analyst, Bangalore")
-if st.button("Start") and request.strip():
-    st.session_state.cfg = {"configurable": {"thread_id": uuid.uuid4().hex}, "max_concurrency": 2}
+if st.button("Get market brief") and request.strip():
+    st.session_state.cfg = {"configurable": {"thread_id": uuid.uuid4().hex}, "max_concurrency": 1}
     run({"request": request, "user": user, "review_plan": review, "currency": currency.strip().upper()})
 
 if "cfg" in st.session_state:
@@ -53,6 +54,9 @@ if "cfg" in st.session_state:
                                 "location": location, "max_days_old": int(days)}))
     elif "brief" in snap.values:
         b = snap.values["brief"]
-        st.markdown(to_markdown(b))
+        report, notes = to_markdown(b).split("## Run notes")
+        st.markdown(report)
+        with st.expander("Run notes"):
+            st.markdown(notes)
         st.download_button("Download JSON", json.dumps(b, indent=2), "brief.json")
         st.download_button("Download Markdown", to_markdown(b), "brief.md")

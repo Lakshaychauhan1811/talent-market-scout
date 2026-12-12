@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 ALIASES = {"postgres": "PostgreSQL", "postgresql": "PostgreSQL", "js": "JavaScript", "javascript": "JavaScript",
            "powerbi": "Power BI", "power bi": "Power BI", "k8s": "Kubernetes", "kubernetes": "Kubernetes",
            "ms excel": "Excel", "excel": "Excel", "sql": "SQL", "aws": "AWS", "python": "Python"}
-GENERIC = {"reports", "reporting", "analytics", "analysis", "data", "communication", "ai"}
+GENERIC = {"reports", "reporting", "analytics", "analysis", "data", "communication", "ai", "search", "dashboards"}
 LEXICON = [("SQL", r"\bsql\b"), ("Python", r"\bpython\b"), ("Excel", r"\bexcel\b"), ("Power BI", r"\bpower\s*bi\b"),
            ("Tableau", r"\btableau\b"), ("Spark", r"\b(?:apache\s+)?spark\b"), ("AWS", r"\baws\b"), ("Azure", r"\bazure\b"),
            ("Statistics", r"\bstatistics\b"), ("Machine Learning", r"\bmachine learning\b"), ("Pandas", r"\bpandas\b"),
@@ -87,7 +87,8 @@ def recent_count(jobs, days=14):
     return n
 
 def build_facts(jobs, skills_by_id, country):
-    counts = Counter(s for j in jobs for s in skills_by_id.get(j["id"], ()))
+    names = {}  # one spelling per skill, ignoring case
+    counts = Counter(s for j in jobs for s in {names.setdefault(x.lower(), x) for x in skills_by_id.get(j["id"], ())})
     dates = sorted(j["created"][:10] for j in jobs if j["created"])
     pay = salary_stats(jobs, country)
     currency = {"in": "INR", "us": "USD", "gb": "GBP"}.get(country, "local currency")

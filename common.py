@@ -19,19 +19,21 @@ def questions_text(b):
     return "\n\n".join(blocks) + "\n"
 
 def to_markdown(b):
-    rec = b.get("recommendations") or {}
-    outlook = b.get("hiring_outlook") or {"label": b["outlook"], "reason": b["outlook_reason"]}
-    pay = b["salary"]
-    band = rec.get("salary_band") or (f"{b['currency']} {pay['p25']:,} to {pay['p75']:,} per year" if pay["median"] else "not enough employer-stated salary data")
-    title = rec.get("job_title") or b["job_title"]
-    skills = ", ".join(rec.get("top_skills") or b["top_skills"]) or "not enough data"
-    lines = [f"# Market brief: {title}", b["summary"], f"**Hiring outlook: {outlook['label']}.** {outlook['reason']}", "## Insights"]
-    for i in b["insights"]:
-        why = f" ({i['justification']})" if i.get("justification") else ""
-        dim = f"{i['dimension']} · " if i.get("dimension") else ""
-        lines.append(f"- {dim}{i['confidence']} · n={i['postings']} — {i['finding']}{why}")
-    lines += ["## Recommendations", f"- Suggested title: {title}", f"- Salary band: {band}", f"- Lead the job description with: {skills}"]
+    rec, notes, checks = b["recommendations"], b["run_notes"], b["checks"]
+    outlook = b["hiring_outlook"]
+    lines = [f"# Market brief: {rec['job_title']}", b["summary"],
+             f"**Hiring outlook: {outlook['label']}.** {outlook['reason'].rstrip('.')}.", "## Insights"]
+    lines.append("\n".join(f"- **{i['confidence']}** ({i['postings']} postings): {i['finding']}" for i in b["insights"]))
+    recs = [f"- Job title: {rec['job_title']}", f"- Salary band: {rec['salary_band']}",
+            f"- Skills to lead with: {', '.join(rec['top_skills']) or 'not enough data'}"]
     if rec.get("hiring_company"):
-        lines.append(f"- Hiring company on file: {rec['hiring_company']}. This brief is the open market, not that company's own ads.")
-    lines += ["## Run notes", "```json\n" + json.dumps({**b["run_notes"], "checks": b["checks"]}, indent=2) + "\n```"]
-    return "\n\n".join(lines)
+        recs.append(f"- Hiring company: {rec['hiring_company']} (figures describe the open market)")
+    lines += ["## Recommendations", "\n".join(recs), "## How confidence is set",
+              "\n".join(f"- {name.title()}: {rule}" for name, rule in notes["confidence_rules"].items())]
+    run = [f"- Asked: {' '.join(t['questions'])} Answer: {t['reply']}" for t in notes["questions_and_answers"]]
+    run += [f"- Searched '{s['what']}' in '{s['where'] or 'whole country'}', last {s['max_days_old']} days" for s in notes["searches"]]
+    run += [f"- Fetched {notes['postings_fetched']} postings, {notes['relevant_postings']} relevant",
+            f"- Unsupported skills removed: {checks['unsupported_skills_dropped']}. Failed batches: {checks['failed_batches']}"]
+    run += [f"- {a}" for a in notes["assumptions"]]
+    lines += ["## Run notes", "\n".join(run)]
+    return "\n\n".join(lines) + "\n"
