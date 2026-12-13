@@ -2,7 +2,7 @@
 
 I built this agent to answer three questions a hiring team asks about a role: how much demand there is, what it pays and which skills employers want. You give it a role and a location, it asks if something is unclear, reads live job ads from Adzuna and writes a short market brief.
 
-It uses Python, LangGraph, LangChain, Groq and Streamlit.
+It uses Python, LangGraph, LangChain, Groq and FastAPI.
 
 ## Setup
 
@@ -15,10 +15,12 @@ Add your Groq and Adzuna keys to `.env`.
 
 ## Run
 
-    streamlit run app.py
+    uvicorn server:app --reload
     python run.py "Data Analyst, Bangalore" --name my-run
     python run.py "Engineer, Texas" --review-plan
     python -m pytest -q
+
+The first command starts the web UI at `http://127.0.0.1:8000`.
 
 `check.py` makes one Adzuna request to test your keys. The CLI saves each run under `samples/`. The two there are a clear request (`clear`) and a vague one (`ambiguous`).
 

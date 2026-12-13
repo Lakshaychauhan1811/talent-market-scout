@@ -29,10 +29,11 @@ while inp is not None:
                     print(json.dumps(value["plan"], indent=2))
                     text = input("Enter to approve, or JSON with fields to change: ")
                     try:
-                        nxt = Command(resume=json.loads(text or "{}"))
+                        # an empty dict would not resume, so send a marker when nothing changes
+                        nxt = Command(resume=json.loads(text or "{}") or {"approved": True})
                     except ValueError:
                         print("Not valid JSON; keeping the plan.")
-                        nxt = Command(resume={})
+                        nxt = Command(resume={"approved": True})
                 else:
                     print("\n".join(value["questions"]))
                     nxt = Command(resume=input("Your answer: "))

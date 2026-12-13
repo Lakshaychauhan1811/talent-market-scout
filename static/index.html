@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talent Market Scout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <h1>Talent Market Scout</h1>
+      <p class="subtitle">Evidence-backed hiring insight for any role and location.</p>
+    </header>
+
+    <section class="intro" aria-label="What it does">
+      <h2 class="eyebrow">What it does</h2>
+      <ul class="bullet-list">
+        <li>Shows demand, recency and top employers from live job ads</li>
+        <li>Reports median pay and the middle 50% from employer-stated salaries</li>
+        <li>Lists the skills employers mention most</li>
+        <li>Asks you when a request is unclear, and can let you approve the search plan</li>
+        <li>Tags every insight High, Medium or Low, with its posting count</li>
+      </ul>
+    </section>
+
+    <main>
+      <section class="panel" aria-label="Hiring request">
+        <form id="run-form" novalidate>
+          <div class="field">
+            <label for="request-input">Hiring request</label>
+            <input
+              id="request-input"
+              name="request"
+              type="text"
+              maxlength="500"
+              placeholder="Data Analyst, Bangalore"
+              required
+            />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="user-input">Your name</label>
+              <input
+                id="user-input"
+                name="user"
+                type="text"
+                placeholder="default"
+              />
+            </div>
+
+            <div class="field">
+              <label for="currency-input">Preferred currency</label>
+              <input
+                id="currency-input"
+                name="currency"
+                type="text"
+                maxlength="10"
+                placeholder="INR, USD, GBP"
+              />
+              <p class="hint">Remembered, not converted.</p>
+            </div>
+          </div>
+
+          <label class="checkbox-row" for="review-plan-input">
+            <input id="review-plan-input" name="review_plan" type="checkbox" />
+            <span>Let me review the search plan</span>
+          </label>
+
+          <div class="form-actions">
+            <button id="start-btn" type="submit" class="btn btn-primary">Get market brief</button>
+            <button id="reset-btn" type="button" class="btn btn-secondary hidden">New request</button>
+          </div>
+        </form>
+
+        <div id="error-box" class="notice notice-error hidden" role="alert"></div>
+      </section>
+
+      <section id="progress-card" class="panel hidden" aria-live="polite">
+        <div class="panel-head">
+          <h2>Research progress</h2>
+          <p class="muted">Reading live job ads and verifying facts. This can take a few minutes.</p>
+        </div>
+        <ol id="progress-list" class="progress-list">
+          <li data-step="0">
+            <span class="step-index">01</span>
+            <span class="step-label">Understanding the request</span>
+            <span class="step-state"></span>
+          </li>
+          <li data-step="1">
+            <span class="step-index">02</span>
+            <span class="step-label">Planning</span>
+            <span class="step-state"></span>
+          </li>
+          <li data-step="2">
+            <span class="step-index">03</span>
+            <span class="step-label">Fetching job ads</span>
+            <span class="step-state"></span>
+          </li>
+          <li data-step="3">
+            <span class="step-index">04</span>
+            <span class="step-label">Analysing</span>
+            <span class="step-state"></span>
+          </li>
+          <li data-step="4">
+            <span class="step-index">05</span>
+            <span class="step-label">Writing the brief</span>
+            <span class="step-state"></span>
+          </li>
+        </ol>
+      </section>
+
+      <section id="questions-card" class="panel hidden" aria-live="polite">
+        <div class="panel-head">
+          <h2>Clarifying questions</h2>
+          <p class="muted">Answer below so the search targets the right role and market.</p>
+        </div>
+        <ul id="questions-list" class="questions-list"></ul>
+        <form id="questions-form">
+          <div class="field">
+            <label for="answer-input">Your answer</label>
+            <input
+              id="answer-input"
+              type="text"
+              placeholder="e.g. Software engineer in Austin"
+              autocomplete="off"
+            />
+          </div>
+          <div class="form-actions">
+            <button id="answer-btn" type="submit" class="btn btn-primary">Send answer</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="plan-card" class="panel hidden" aria-live="polite">
+        <div class="panel-head">
+          <h2>Search plan</h2>
+          <p class="muted">Review or adjust the search queries before fetching job ads.</p>
+        </div>
+        <form id="plan-form">
+          <div class="field">
+            <label for="plan-titles">Titles (comma-separated)</label>
+            <input id="plan-titles" type="text" required />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="plan-location">Location</label>
+              <input id="plan-location" type="text" />
+            </div>
+            <div class="field">
+              <label for="plan-days">Max days old (1–90)</label>
+              <input id="plan-days" type="number" min="1" max="90" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="plan-btn" type="submit" class="btn btn-primary">Approve plan</button>
+          </div>
+        </form>
+      </section>
+
+      <article id="result-section" class="report hidden" aria-live="polite">
+        <div class="report-top">
+          <div>
+            <p class="eyebrow">Market brief</p>
+            <h2 id="brief-title" class="report-title"></h2>
+          </div>
+          <div class="report-downloads">
+            <button id="download-json-btn" type="button" class="btn btn-secondary">Download JSON</button>
+            <button id="download-md-btn" type="button" class="btn btn-secondary">Download Markdown</button>
+          </div>
+        </div>
+
+        <div class="outlook-box">
+          <span id="outlook-badge" class="tag tag-high"></span>
+          <p id="outlook-reason" class="outlook-reason"></p>
+        </div>
+
+        <p id="brief-summary" class="report-summary"></p>
+
+        <section class="metrics-grid" aria-label="Key numbers">
+          <div class="metric-cell">
+            <span class="metric-label">Relevant postings</span>
+            <strong id="metric-postings" class="metric-value"></strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Median pay</span>
+            <strong id="metric-median" class="metric-value"></strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Pay range (middle 50%)</span>
+            <strong id="metric-range" class="metric-value"></strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Share disclosing pay</span>
+            <strong id="metric-disclosure" class="metric-value"></strong>
+          </div>
+        </section>
+
+        <section class="report-block">
+          <h3>Insights</h3>
+          <div id="insights-list" class="insights-list"></div>
+        </section>
+
+        <section class="report-block">
+          <h3>Recommendations</h3>
+          <dl id="recommendations-list" class="recs-grid"></dl>
+        </section>
+
+        <section class="report-block">
+          <details class="run-notes">
+            <summary>Run notes</summary>
+            <div id="run-notes-body" class="run-notes-body"></div>
+          </details>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <h2>Limitations</h2>
+      <p>
+        Adzuna gives only 500 characters of each description, so skills are undercounted;
+        no currency conversion; job ads do not measure candidate supply.
+      </p>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
