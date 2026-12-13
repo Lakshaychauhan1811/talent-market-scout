@@ -128,3 +128,16 @@ def test_send_merges_batches_and_brief_sections(monkeypatch):
     md = to_markdown(brief_out)
     assert all(part in md for part in ("## Insights", "## Recommendations", "Hiring outlook", "## Run notes"))
     assert questions_text(brief_out).startswith("No clarifying questions")
+
+def test_unsupported_country_is_not_searched_as_the_us(monkeypatch):
+    def fake(schema, prompt):
+        if schema is agent.SearchPlan:
+            raise RuntimeError("model down")
+        return agent.Clarity(clear=True, role="Analyst", location="Tokyo", country="jp")
+    class Tool:
+        def invoke(self, c):
+            raise AssertionError("must not search")
+    monkeypatch.setattr(agent, "structured", fake)
+    monkeypatch.setattr(agent, "search_jobs", Tool())
+    out = agent.build().invoke({"request": "Analyst, Tokyo"}, {"configurable": {"thread_id": "jp"}})
+    assert out["spec"]["country"] == "" and "does not cover" in out["brief"]["summary"]

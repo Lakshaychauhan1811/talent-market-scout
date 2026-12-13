@@ -119,6 +119,8 @@ def country_code(value, location=""):
     for keys, code in PLACES:
         if any(k in blob for k in keys):
             return code
+    if len(raw) == 2:
+        return ""  # a real country that Adzuna does not cover
     return "us"
 
 def models():
@@ -149,6 +151,8 @@ def assess(s, *, store: BaseStore):
             remembered.append(f"Remembered {key}: {spec[key]}")
     code = country_code(spec.get("country", ""), spec.get("location", ""))
     mapped = "" if (spec.get("country") or "").strip().lower() in ADZUNA else f"Adzuna country code set to {code} from the location."
+    if not code:
+        mapped = "Adzuna does not cover this country, so no search was run."
     spec["country"] = code
     return {"spec": spec, "remembered": remembered, "questions": questions if ask else [],
             "assumption": " ".join(x for x in (guess, mapped) if x)}
@@ -158,10 +162,13 @@ def ask(s):  # separate node so resuming does not repeat the LLM call
     return {"answers": s.get("answers", []) + [{"questions": s["questions"], "reply": reply}]}
 
 def plan(s):
-    p = structured(SearchPlan, "Draft a job search. Titles are 2-4 word keyword queries with no parentheses, "
-                   "seniority, or remote/hybrid words, because the jobs API matches those words literally. "
-                   "Location is a city or state name only.\n"
-                   f"Spec: {s['spec']}. Answers: {s.get('answers', [])}")
+    try:
+        p = structured(SearchPlan, "Draft a job search. Titles are 2-4 word keyword queries with no parentheses, "
+                       "seniority, or remote/hybrid words, because the jobs API matches those words literally. "
+                       "Location is a city or state name only.\n"
+                       f"Spec: {s['spec']}. Answers: {s.get('answers', [])}")
+    except Exception:  # model unavailable: search the role as given
+        p = SearchPlan(titles=[s["spec"]["role"]], location=s["spec"]["location"], max_days_old=30, target_postings=100)
     return {"plan": p.model_dump()}
 
 def approve(s):
@@ -174,6 +181,8 @@ def approve(s):
         return {}  # invalid edit: keep the proposed plan
 
 def fetch(s):
+    if not s["spec"]["country"]:  # unsupported country: nothing to search
+        return {"jobs": [], "searches": [], "attempt": MAX_RETRIES + 1}
     p = s["plan"]
     try:
         llm = models()[0].bind_tools([search_jobs], tool_choice="required")
@@ -273,6 +282,9 @@ def write(s):
     fallback = Narrative(summary=f"{len(jobs)} relevant postings were found for {s['spec']['role']}.",
                          job_title=s["spec"]["role"], outlook="Hard to fill" if not jobs else "Competitive",
                          outlook_reason="Not enough verified evidence; treat as directional only.")
+    if not s["spec"]["country"]:
+        fallback.summary = "Adzuna does not cover this country, so there is no data for this request."
+        fallback.outlook_reason = "No data for this country; this label is not a market judgement."
     story = fallback
     if jobs:
         note = ""
@@ -298,7 +310,7 @@ def write(s):
              f"Adzuna-predicted salaries excluded: {facts['salary']['predicted_excluded']}.",
              "No currency conversion; pay is annual, in the country's currency."]
     if len(jobs) < ENOUGH:
-        notes.append(f"Only {len(jobs)} relevant postings (target {ENOUGH}) after {s['attempt']} searches.")
+        notes.append(f"Only {len(jobs)} relevant postings (target {ENOUGH}) after {len(s.get('searches', []))} searches.")
     notes += s.get("remembered", [])
     if s.get("assumption"):
         notes.append(s["assumption"])

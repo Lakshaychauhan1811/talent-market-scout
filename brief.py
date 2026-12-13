@@ -15,6 +15,10 @@ LEXICON = [("SQL", r"\bsql\b"), ("Python", r"\bpython\b"), ("Excel", r"\bexcel\b
            ("Docker", r"\bdocker\b"), ("PostgreSQL", r"\bpostgres(?:ql)?\b"), ("DAX", r"\bdax\b"), ("Looker", r"\blooker\b"),
            ("Salesforce", r"\bsalesforce\b"), ("SAP", r"\bsap\b"), ("Git", r"\bgit\b"), ("Node.js", r"\bnode\.?js\b")]
 
+CURRENCIES = {"in": "INR", "us": "USD", "gb": "GBP", "ca": "CAD", "au": "AUD", "nz": "NZD", "sg": "SGD", "za": "ZAR",
+              "ch": "CHF", "br": "BRL", "mx": "MXN", "pl": "PLN", "at": "EUR", "be": "EUR", "de": "EUR", "es": "EUR",
+              "fr": "EUR", "it": "EUR", "nl": "EUR"}
+
 DEMAND_RULE = "High at 50+ relevant postings, Medium at 15+, otherwise Low."
 PAY_RULE = ("High at 30+ employer-stated salaries and at least 40% disclosure, Medium at 10+, otherwise Low. "
             "Predicted salaries are excluded.")
@@ -91,7 +95,7 @@ def build_facts(jobs, skills_by_id, country):
     counts = Counter(s for j in jobs for s in {names.setdefault(x.lower(), x) for x in skills_by_id.get(j["id"], ())})
     dates = sorted(j["created"][:10] for j in jobs if j["created"])
     pay = salary_stats(jobs, country)
-    currency = {"in": "INR", "us": "USD", "gb": "GBP"}.get(country, "local currency")
+    currency = CURRENCIES.get(country, "local currency")
     demand = confidence(len(jobs), 50, 15)
     demand_why = f"{DEMAND_RULE} This sample has {len(jobs)}."
     start, end = (dates[0] if dates else "n/a"), (dates[-1] if dates else "n/a")
