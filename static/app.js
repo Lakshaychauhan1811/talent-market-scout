@@ -367,6 +367,9 @@
     activeExportTab = "markdown";
     updateExportView();
     showScreen("result");
+    if (window.TalentSkyline) {
+      window.TalentSkyline.show(notes.relevant_postings || 0);
+    }
   }
 
   function downloadFile(filename, content, mimeType) {
@@ -383,6 +386,9 @@
 
   function resetToHome() {
     stopPolling();
+    if (window.TalentSkyline) {
+      window.TalentSkyline.hide();
+    }
     currentRunId = null;
     clarifyAsked = false;
     lastQuestionsSignature = "";
