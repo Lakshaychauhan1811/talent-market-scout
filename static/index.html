@@ -3,233 +3,244 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Talent Market Scout</title>
+  <title>Talent Scout</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Figtree:wght@400;600;700;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
-<body>
-  <div class="page">
-    <header class="site-header">
-      <h1>Talent Market Scout</h1>
-      <p class="subtitle">Evidence-backed hiring insight for any role and location.</p>
-    </header>
+<body class="is-home">
+  <div class="sky-backdrop" aria-hidden="true"></div>
 
-    <section class="intro" aria-label="What it does">
-      <h2 class="eyebrow">What it does</h2>
-      <ul class="bullet-list">
-        <li>Shows demand, recency and top employers from live job ads</li>
-        <li>Reports median pay and the middle 50% from employer-stated salaries</li>
-        <li>Lists the skills employers mention most</li>
-        <li>Asks you when a request is unclear, and can let you approve the search plan</li>
-        <li>Tags every insight High, Medium or Low, with its posting count</li>
-      </ul>
+  <header class="site-header">
+    <strong class="brand">Talent Scout</strong>
+    <span class="live-badge">Live job-ad data</span>
+    <button id="reset-btn" type="button" class="header-btn" hidden>New search</button>
+  </header>
+
+  <main>
+    <section id="home-section" class="home" aria-label="Search">
+      <div class="hero">
+        <h1>Read the hiring market before you post.</h1>
+        <p class="lead">
+          Live job-ad counts, stated pay, and verified skills for any role and location.
+        </p>
+      </div>
+
+      <div class="desk">
+        <form id="run-form" novalidate>
+          <div class="bar">
+            <label class="fld" for="role-input">
+              <span>Role</span>
+              <input
+                id="role-input"
+                name="role"
+                type="text"
+                maxlength="240"
+                placeholder="Data Analyst"
+                autocomplete="off"
+                required
+              />
+            </label>
+            <label class="fld" for="location-input">
+              <span>Location</span>
+              <input
+                id="location-input"
+                name="location"
+                type="text"
+                maxlength="240"
+                placeholder="Bangalore"
+                autocomplete="off"
+              />
+            </label>
+            <button id="start-btn" type="submit" class="go">Send the scout</button>
+          </div>
+
+          <p id="error-box" class="err" role="alert" hidden></p>
+
+          <div class="opts">
+            <label class="opt" for="currency-select">
+              <span>Remember pay in</span>
+              <select id="currency-select" name="currency">
+                <option value="">Local currency</option>
+                <option value="INR">INR</option>
+                <option value="USD">USD</option>
+                <option value="GBP">GBP</option>
+              </select>
+              <small class="opt-note">remembered, not converted</small>
+            </label>
+
+            <label class="opt" for="review-plan-select">
+              <span>Search plan</span>
+              <select id="review-plan-select" name="review_plan">
+                <option value="false">Run it for me</option>
+                <option value="true">Let me approve it</option>
+              </select>
+            </label>
+          </div>
+        </form>
+
+        <div class="samples" aria-label="Example searches">
+          <button
+            type="button"
+            class="sample-chip"
+            data-role="Data Analyst"
+            data-location="Bangalore"
+          >
+            <b>Data Analyst, Bangalore</b>
+            <span>Fill role and location</span>
+          </button>
+          <button
+            type="button"
+            class="sample-chip"
+            data-role="Backend Engineer"
+            data-location="Austin"
+          >
+            <b>Backend Engineer, Austin</b>
+            <span>Fill role and location</span>
+          </button>
+        </div>
+      </div>
     </section>
 
-    <main>
-      <section class="panel" aria-label="Hiring request">
-        <form id="run-form" novalidate>
-          <div class="field">
-            <label for="request-input">Hiring request</label>
-            <input
-              id="request-input"
-              name="request"
-              type="text"
-              maxlength="500"
-              placeholder="Data Analyst, Bangalore"
-              required
-            />
-          </div>
+    <section id="run-section" class="run" hidden aria-live="polite">
+      <div id="progress-panel" class="now">
+        <span id="run-status-pill" class="hold">Scout active</span>
+        <h2 id="progress-heading">Reading your request</h2>
+        <p id="progress-note" class="p">This can take a few minutes.</p>
+        <p id="run-error-box" class="warn" role="alert" hidden></p>
+      </div>
 
-          <div class="field-row">
-            <div class="field">
-              <label for="user-input">Your name</label>
-              <input
-                id="user-input"
-                name="user"
-                type="text"
-                placeholder="default"
-              />
-            </div>
-
-            <div class="field">
-              <label for="currency-input">Preferred currency</label>
-              <input
-                id="currency-input"
-                name="currency"
-                type="text"
-                maxlength="10"
-                placeholder="INR, USD, GBP"
-              />
-              <p class="hint">Remembered, not converted.</p>
-            </div>
-          </div>
-
-          <label class="checkbox-row" for="review-plan-input">
-            <input id="review-plan-input" name="review_plan" type="checkbox" />
-            <span>Let me review the search plan</span>
-          </label>
-
-          <div class="form-actions">
-            <button id="start-btn" type="submit" class="btn btn-primary">Get market brief</button>
-            <button id="reset-btn" type="button" class="btn btn-secondary hidden">New request</button>
-          </div>
-        </form>
-
-        <div id="error-box" class="notice notice-error hidden" role="alert"></div>
-      </section>
-
-      <section id="progress-card" class="panel hidden" aria-live="polite">
-        <div class="panel-head">
-          <h2>Research progress</h2>
-          <p class="muted">Reading live job ads and verifying facts. This can take a few minutes.</p>
-        </div>
-        <ol id="progress-list" class="progress-list">
-          <li data-step="0">
-            <span class="step-index">01</span>
-            <span class="step-label">Understanding the request</span>
-            <span class="step-state"></span>
-          </li>
-          <li data-step="1">
-            <span class="step-index">02</span>
-            <span class="step-label">Planning</span>
-            <span class="step-state"></span>
-          </li>
-          <li data-step="2">
-            <span class="step-index">03</span>
-            <span class="step-label">Fetching job ads</span>
-            <span class="step-state"></span>
-          </li>
-          <li data-step="3">
-            <span class="step-index">04</span>
-            <span class="step-label">Analysing</span>
-            <span class="step-state"></span>
-          </li>
-          <li data-step="4">
-            <span class="step-index">05</span>
-            <span class="step-label">Writing the brief</span>
-            <span class="step-state"></span>
-          </li>
-        </ol>
-      </section>
-
-      <section id="questions-card" class="panel hidden" aria-live="polite">
-        <div class="panel-head">
-          <h2>Clarifying questions</h2>
-          <p class="muted">Answer below so the search targets the right role and market.</p>
-        </div>
+      <div id="questions-card" class="now panel-box" hidden>
+        <span class="hold">Clarification needed</span>
+        <h2>A quick question</h2>
+        <p class="p">Answer below so the search targets the right role and market.</p>
         <ul id="questions-list" class="questions-list"></ul>
-        <form id="questions-form">
-          <div class="field">
-            <label for="answer-input">Your answer</label>
-            <input
-              id="answer-input"
-              type="text"
-              placeholder="e.g. Software engineer in Austin"
-              autocomplete="off"
-            />
-          </div>
-          <div class="form-actions">
-            <button id="answer-btn" type="submit" class="btn btn-primary">Send answer</button>
-          </div>
+        <form id="questions-form" class="own">
+          <label class="sr" for="answer-input">Your answer</label>
+          <input
+            id="answer-input"
+            type="text"
+            placeholder="e.g. Software engineer in Austin"
+            autocomplete="off"
+          />
+          <button id="answer-btn" type="submit" class="go">Send answer</button>
         </form>
-      </section>
+      </div>
 
-      <section id="plan-card" class="panel hidden" aria-live="polite">
-        <div class="panel-head">
-          <h2>Search plan</h2>
-          <p class="muted">Review or adjust the search queries before fetching job ads.</p>
-        </div>
-        <form id="plan-form">
-          <div class="field">
-            <label for="plan-titles">Titles (comma-separated)</label>
+      <div id="plan-card" class="now panel-box" hidden>
+        <span class="hold">Review search plan</span>
+        <h2>Check the search queries</h2>
+        <p class="p">Edit up to 3 comma-separated titles, location, or recency before fetching.</p>
+        <form id="plan-form" class="plan" novalidate>
+          <label class="plan-field" for="plan-titles">
+            <span>Titles (comma-separated, max 3)</span>
             <input id="plan-titles" type="text" required />
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="plan-location">Location</label>
+          </label>
+          <div class="two">
+            <label class="plan-field" for="plan-location">
+              <span>Location</span>
               <input id="plan-location" type="text" />
-            </div>
-            <div class="field">
-              <label for="plan-days">Max days old (1–90)</label>
+            </label>
+            <label class="plan-field plan-days-field" for="plan-days">
+              <span>Max days old (1 to 90)</span>
               <input id="plan-days" type="number" min="1" max="90" required />
-            </div>
+            </label>
           </div>
-          <div class="form-actions">
-            <button id="plan-btn" type="submit" class="btn btn-primary">Approve plan</button>
+          <p id="plan-error-box" class="warn" role="alert" hidden></p>
+          <div class="row">
+            <button id="plan-btn" type="submit" class="go">Approve plan</button>
           </div>
         </form>
+      </div>
+
+      <ol id="progress-bar" class="path" aria-label="Progress">
+        <li data-step="read"><i></i><span>Read</span></li>
+        <li data-step="clarify"><i></i><span>Clarify</span></li>
+        <li data-step="plan"><i></i><span>Plan</span></li>
+        <li data-step="fetch"><i></i><span>Fetch</span></li>
+        <li data-step="analyse"><i></i><span>Analyse</span></li>
+        <li data-step="check"><i></i><span>Check</span></li>
+        <li data-step="brief"><i></i><span>Brief</span></li>
+      </ol>
+    </section>
+
+    <article id="result-section" class="results" hidden aria-live="polite">
+      <section class="result-hero">
+        <p id="brief-role" class="for"></p>
+        <h2 id="outlook-label" class="verdict"></h2>
+        <p id="outlook-reason" class="why"></p>
+        <p id="brief-summary" class="lead summary-text"></p>
       </section>
 
-      <article id="result-section" class="report hidden" aria-live="polite">
-        <div class="report-top">
-          <div>
-            <p class="eyebrow">Market brief</p>
-            <h2 id="brief-title" class="report-title"></h2>
+      <section class="metrics-grid" aria-label="Key numbers">
+        <div class="metric-card">
+          <span class="metric-label">Relevant postings</span>
+          <strong id="metric-postings" class="big"></strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Median pay</span>
+          <strong id="metric-median" class="metric-value"></strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Middle 50% range</span>
+          <strong id="metric-range" class="metric-value"></strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Share disclosing pay</span>
+          <strong id="metric-disclosure" class="metric-value"></strong>
+        </div>
+      </section>
+
+      <section class="result-block">
+        <h3>Insights</h3>
+        <div id="insights-list" class="insights-list"></div>
+      </section>
+
+      <section class="result-block">
+        <h3>Recommendations</h3>
+        <dl id="recommendations-list" class="recs"></dl>
+      </section>
+
+      <section class="result-block">
+        <h3>How confidence is set</h3>
+        <ul id="confidence-rules-list" class="notes"></ul>
+      </section>
+
+      <section class="result-block">
+        <details class="run-notes">
+          <summary>Run notes</summary>
+          <div id="run-notes-body" class="run-notes-body"></div>
+        </details>
+      </section>
+
+      <section class="result-block">
+        <h3>Export brief</h3>
+        <div class="export-controls">
+          <div class="seg" role="tablist" aria-label="Brief format">
+            <button id="tab-md" type="button" role="tab" aria-selected="true">Markdown</button>
+            <button id="tab-json" type="button" role="tab" aria-selected="false">JSON</button>
           </div>
-          <div class="report-downloads">
-            <button id="download-json-btn" type="button" class="btn btn-secondary">Download JSON</button>
-            <button id="download-md-btn" type="button" class="btn btn-secondary">Download Markdown</button>
+          <div class="row">
+            <button id="download-md-btn" type="button" class="alt">Download Markdown</button>
+            <button id="download-json-btn" type="button" class="alt">Download JSON</button>
           </div>
         </div>
+        <pre id="export-preview" tabindex="0"></pre>
+      </section>
+    </article>
+  </main>
 
-        <div class="outlook-box">
-          <span id="outlook-badge" class="tag tag-high"></span>
-          <p id="outlook-reason" class="outlook-reason"></p>
-        </div>
-
-        <p id="brief-summary" class="report-summary"></p>
-
-        <section class="metrics-grid" aria-label="Key numbers">
-          <div class="metric-cell">
-            <span class="metric-label">Relevant postings</span>
-            <strong id="metric-postings" class="metric-value"></strong>
-          </div>
-          <div class="metric-cell">
-            <span class="metric-label">Median pay</span>
-            <strong id="metric-median" class="metric-value"></strong>
-          </div>
-          <div class="metric-cell">
-            <span class="metric-label">Pay range (middle 50%)</span>
-            <strong id="metric-range" class="metric-value"></strong>
-          </div>
-          <div class="metric-cell">
-            <span class="metric-label">Share disclosing pay</span>
-            <strong id="metric-disclosure" class="metric-value"></strong>
-          </div>
-        </section>
-
-        <section class="report-block">
-          <h3>Insights</h3>
-          <div id="insights-list" class="insights-list"></div>
-        </section>
-
-        <section class="report-block">
-          <h3>Recommendations</h3>
-          <dl id="recommendations-list" class="recs-grid"></dl>
-        </section>
-
-        <section class="report-block">
-          <details class="run-notes">
-            <summary>Run notes</summary>
-            <div id="run-notes-body" class="run-notes-body"></div>
-          </details>
-        </section>
-      </article>
-    </main>
-
-    <footer class="site-footer">
-      <h2>Limitations</h2>
-      <p>
-        Adzuna gives only 500 characters of each description, so skills are undercounted;
-        no currency conversion; job ads do not measure candidate supply.
-      </p>
-    </footer>
-  </div>
+  <footer class="site-footer">
+    <h2>Limitations</h2>
+    <p>
+      Adzuna gives only 500 characters per description so skills are undercounted;
+      no currency conversion; job ads do not measure candidate supply.
+    </p>
+  </footer>
 
   <script src="/static/app.js"></script>
 </body>

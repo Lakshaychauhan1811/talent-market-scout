@@ -20,7 +20,7 @@ Add your Groq and Adzuna keys to `.env`.
     python run.py "Engineer, Texas" --review-plan
     python -m pytest -q
 
-The first command starts the web UI at `http://127.0.0.1:8000`.
+The first command starts the web UI at `http://127.0.0.1:8000`. To test the UI with sample data (`samples/ambiguous/brief.json`) without calling Groq or Adzuna, run `MOCK=1 uvicorn server:app --reload` (in PowerShell: `$env:MOCK="1"; uvicorn server:app --reload`).
 
 `check.py` makes one Adzuna request to test your keys. The CLI saves each run under `samples/`. The two there are a clear request (`clear`) and a vague one (`ambiguous`).
 
